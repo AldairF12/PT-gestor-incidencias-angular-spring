@@ -1,0 +1,73 @@
+version: '3.9'
+
+# ============================================================
+#  Docker Compose — Sistema de Gestión de Incidencias TI
+#  Levanta los 3 servicios con un solo: docker-compose up
+# ============================================================
+
+services:
+
+  # -------- PostgreSQL --------
+  postgres:
+    image: postgres:16-alpine
+    container_name: incidencias_db
+    environment:
+      POSTGRES_DB: incidencias_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "12"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - incidencias_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d incidencias_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # -------- Backend Spring Boot --------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: incidencias_backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/incidencias_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: "12"
+      APP_JWT_SECRET: 3cfa76ef14937c1c0ea519f8fc057a80fcd04a7e3d90369bd3b8b0e34b9c2a1a
+      APP_JWT_EXPIRATION_MS: 86400000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - incidencias_net
+    restart: unless-stopped
+
+  # -------- Frontend Angular (Nginx) --------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: incidencias_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - incidencias_net
+    restart: unless-stopped
+
+# -------- Volúmenes --------
+volumes:
+  postgres_data:
+    driver: local
+
+# -------- Redes --------
+networks:
+  incidencias_net:
+    driver: bridge
