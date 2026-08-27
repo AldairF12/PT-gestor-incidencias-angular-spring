@@ -1,0 +1,242 @@
+<div class="animate-fade-in" style="padding: 24px; max-width: 1200px; margin: 0 auto;">
+
+  <div class="page-header">
+    <h1 class="page-title">Incidencias</h1>
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Nueva Incidencia
+    </button>
+  </div>
+
+  <div class="incidencias-table-card">
+    <div class="table-header flex justify-between items-center mb-4">
+      <span class="text-sm text-muted">Mostrando todas las incidencias ({{ incidencias().length }})</span>
+      
+      <!-- Filters -->
+      <div class="filters-group flex gap-2">
+        <select class="form-control" [ngModel]="estadoFilter()" (ngModelChange)="estadoFilter.set($event); onFilterChange()" style="width: auto; padding-right: 32px;">
+          <option value="">Todos los Estados</option>
+          <option value="ABIERTO">Abierto</option>
+          <option value="EN_PROCESO">En Proceso</option>
+          <option value="CERRADO">Cerrado</option>
+        </select>
+        <select class="form-control" [ngModel]="prioridadFilter()" (ngModelChange)="prioridadFilter.set($event); onFilterChange()" style="width: auto; padding-right: 32px;">
+          <option value="">Todas las Prioridades</option>
+          <option value="ALTA">Alta</option>
+          <option value="MEDIA">Media</option>
+          <option value="BAJA">Baja</option>
+        </select>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="flex justify-center items-center" style="padding: 60px;">
+        <div class="spinner"></div>
+      </div>
+    } @else if (incidencias().length === 0) {
+      <div class="empty-state">
+        <p class="empty-state-title">No hay incidencias registradas</p>
+        <p class="empty-state-desc">Haz clic en "Nueva Incidencia" para registrar la primera.</p>
+      </div>
+    } @else {
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Estado</th>
+              <th>Prioridad</th>
+              <th>Usuario</th>
+              <th>Fecha</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (inc of incidencias(); track inc.id) {
+              <tr>
+                <td class="font-mono text-muted">#{{ inc.id }}</td>
+                <td class="font-semibold">{{ inc.titulo }}</td>
+                <td><span class="badge" [class]="'badge-' + inc.estado.toLowerCase()">{{ inc.estado }}</span></td>
+                <td><span class="badge" [class]="'badge-' + inc.prioridad.toLowerCase()">{{ inc.prioridad }}</span></td>
+                <td>{{ inc.usuarioUsername }}</td>
+                <td class="text-muted">{{ inc.fechaRegistro | date:'shortDate' }}</td>
+                <td>
+                  <div class="actions-cell" style="justify-content: flex-end;">
+                    <button class="btn-icon" (click)="openDetail(inc)" title="Ver detalles">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    @if (authState.sesion()?.rol === 'ADMIN') {
+                      <button class="btn-icon" style="color: var(--color-danger); border-color: rgba(239,68,68,0.2);" (click)="deleteIncidencia(inc.id)" title="Eliminar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+</div>
+
+<!-- Modal: Crear Incidencia -->
+@if (showCreateModal()) {
+  <div class="modal-overlay" (click)="closeOnBackdrop($event, 'create')">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Registrar Nueva Incidencia</h3>
+        <button class="btn-icon" (click)="closeCreateModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form [formGroup]="incidenciaForm" (ngSubmit)="onSubmitIncidencia()">
+        <div class="form-grid">
+          
+          <div class="form-group">
+            <label class="form-label">Título</label>
+            <input type="text" class="form-control" formControlName="titulo" placeholder="Ej: Falla en conexión a BD">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Descripción</label>
+            <textarea class="form-control" formControlName="descripcion" rows="4" placeholder="Detalle del problema..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Prioridad</label>
+            <select class="form-control" formControlName="prioridad">
+              <option value="BAJA">Baja</option>
+              <option value="MEDIA">Media</option>
+              <option value="ALTA">Alta</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeCreateModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="incidenciaForm.invalid">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Modal: Detalles de Incidencia -->
+@if (showDetailModal() && selectedIncidencia()) {
+  <div class="modal-overlay" (click)="closeOnBackdrop($event, 'detail')">
+    <div class="modal-container" style="max-width: 650px;">
+      
+      <div class="modal-header" style="margin-bottom: 16px;">
+        <h3 class="modal-title">
+          {{ isEditing() ? 'Editar Incidencia #' + selectedIncidencia()?.id : 'Detalle de Incidencia #' + selectedIncidencia()?.id }}
+        </h3>
+        <div class="flex gap-2">
+          @if (!isEditing() && (authState.sesion()?.rol === 'ADMIN' || authState.sesion()?.rol === 'SOPORTE' || authState.sesion()?.username === selectedIncidencia()?.usuarioUsername)) {
+            <button class="btn-icon" (click)="enableEditMode()" title="Editar incidencia">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          }
+          <button class="btn-icon" (click)="closeDetailModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista de Edición -->
+      @if (isEditing()) {
+        <form [formGroup]="incidenciaForm" (ngSubmit)="onSubmitEdit()">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Título</label>
+              <input type="text" class="form-control" formControlName="titulo">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Descripción</label>
+              <textarea class="form-control" formControlName="descripcion" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prioridad</label>
+              <select class="form-control" formControlName="prioridad">
+                <option value="BAJA">Baja</option>
+                <option value="MEDIA">Media</option>
+                <option value="ALTA">Alta</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer" style="margin-top: 16px; border-top: none; padding-top: 0;">
+            <button type="button" class="btn btn-secondary" (click)="cancelEditMode()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="incidenciaForm.invalid">Guardar Cambios</button>
+          </div>
+        </form>
+      } @else {
+        <!-- Vista de Solo Lectura -->
+        <div class="detail-header">
+          <div>
+            <h4 class="detail-title">{{ selectedIncidencia()?.titulo }}</h4>
+            <div class="detail-meta">
+              <span>Registrado por: <strong>{{ selectedIncidencia()?.usuarioUsername }}</strong></span>
+              <span>Fecha: {{ selectedIncidencia()?.fechaRegistro | date:'short' }}</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <span class="badge" [class]="'badge-' + selectedIncidencia()?.estado?.toLowerCase()">{{ selectedIncidencia()?.estado }}</span>
+            <span class="badge" [class]="'badge-' + selectedIncidencia()?.prioridad?.toLowerCase()">{{ selectedIncidencia()?.prioridad }}</span>
+          </div>
+        </div>
+
+        <p class="detail-section-title">Descripción</p>
+        <div class="desc-box mb-4">
+          {{ selectedIncidencia()?.descripcion }}
+        </div>
+      }
+
+      <!-- Cambiar Estado (si es soporte o admin) -->
+      @if (!isEditing() && (authState.sesion()?.rol === 'ADMIN' || authState.sesion()?.rol === 'SOPORTE')) {
+        <p class="detail-section-title">Gestión de Estado</p>
+        <div class="mb-4">
+          <select class="form-control" style="width: auto;" [value]="selectedIncidencia()?.estado" (change)="updateEstado($event)">
+            <option value="ABIERTO">Abierto</option>
+            <option value="EN_PROCESO">En Proceso</option>
+            <option value="CERRADO">Cerrado</option>
+          </select>
+        </div>
+      }
+
+      @if (!isEditing()) {
+        <p class="detail-section-title">Comentarios ({{ selectedIncidencia()?.comentarios?.length }})</p>
+        
+        @if (selectedIncidencia()?.comentarios?.length === 0) {
+          <p class="text-sm text-muted mb-4">No hay comentarios en esta incidencia.</p>
+        } @else {
+          <div class="comentarios-list">
+            @for (coment of selectedIncidencia()?.comentarios; track coment.id) {
+              <div class="comentario-item">
+                <div class="comentario-header">
+                  <span class="comentario-user">{{ coment.usuarioUsername }}</span>
+                  <span class="comentario-date">{{ coment.fecha | date:'short' }}</span>
+                </div>
+                <p class="comentario-text">{{ coment.comentario }}</p>
+              </div>
+            }
+          </div>
+        }
+
+        <form [formGroup]="comentarioForm" (ngSubmit)="onSubmitComentario()" style="margin-top: 16px;">
+          <div class="form-group flex-row" style="display: flex; gap: 8px;">
+            <input type="text" class="form-control" formControlName="comentario" placeholder="Escribe un comentario..." style="flex: 1;">
+            <button type="submit" class="btn btn-primary" [disabled]="comentarioForm.invalid">Enviar</button>
+          </div>
+        </form>
+      }
+
+    </div>
+  </div>
+}

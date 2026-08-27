@@ -1,0 +1,169 @@
+<div class="dashboard-page animate-fade-in">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Visión general del sistema de incidencias</p>
+    </div>
+    <button class="btn btn-primary" routerLink="/incidencias">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Nueva Incidencia
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center items-center" style="height: 200px;">
+      <div class="spinner"></div>
+    </div>
+  } @else {
+    <!-- KPIs Principales -->
+    <p class="section-label">Estado Global</p>
+    <div class="metrics-grid mb-6">
+      
+      <div class="metric-card metric-total">
+        <div class="metric-icon-wrap metric-icon-total">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+        </div>
+        <div>
+          <p class="metric-label">Total</p>
+          <p class="metric-value">{{ dashboardData()?.total || 0 }}</p>
+          <p class="metric-desc">Incidencias registradas</p>
+        </div>
+      </div>
+
+      <div class="metric-card metric-abierto">
+        <div class="metric-icon-wrap metric-icon-abierto">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <div>
+          <p class="metric-label">Abiertas</p>
+          <p class="metric-value">{{ dashboardData()?.abiertas || 0 }}</p>
+          <p class="metric-desc">Pendientes de revisión</p>
+        </div>
+      </div>
+
+      <div class="metric-card metric-proceso">
+        <div class="metric-icon-wrap metric-icon-proceso">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+          </svg>
+        </div>
+        <div>
+          <p class="metric-label">En Proceso</p>
+          <p class="metric-value">{{ dashboardData()?.enProceso || 0 }}</p>
+          <p class="metric-desc">Siendo atendidas</p>
+        </div>
+      </div>
+
+      <div class="metric-card metric-cerrado">
+        <div class="metric-icon-wrap metric-icon-cerrado">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <div>
+          <p class="metric-label">Cerradas</p>
+          <p class="metric-value">{{ dashboardData()?.cerradas || 0 }}</p>
+          <p class="metric-desc">Resueltas con éxito</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Progreso y Prioridades -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+      
+      <!-- Resolución -->
+      <div class="resolution-card">
+        <p class="section-label">Tasa de Resolución</p>
+        <div class="flex items-center justify-between" style="margin-bottom: 12px;">
+          <span class="text-sm font-semibold text-muted">Progreso Global</span>
+          <span class="text-sm font-bold" style="color: var(--color-success)">{{ resolutionPercentage }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="resolutionPercentage"></div>
+        </div>
+      </div>
+
+      <!-- Prioridades -->
+      <div>
+        <p class="section-label">Por Prioridad</p>
+        <div class="metrics-grid-3">
+          
+          <div class="metric-card metric-alta" style="padding: 16px;">
+            <div class="metric-icon-wrap metric-icon-alta" style="width: 36px; height: 36px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div>
+              <p class="metric-label" style="font-size: 0.7rem">Alta</p>
+              <p class="metric-value" style="font-size: 1.5rem">{{ dashboardData()?.prioridadAlta || 0 }}</p>
+            </div>
+          </div>
+
+          <div class="metric-card metric-media" style="padding: 16px;">
+            <div class="metric-icon-wrap metric-icon-media" style="width: 36px; height: 36px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div>
+              <p class="metric-label" style="font-size: 0.7rem">Media</p>
+              <p class="metric-value" style="font-size: 1.5rem">{{ dashboardData()?.prioridadMedia || 0 }}</p>
+            </div>
+          </div>
+
+          <div class="metric-card metric-baja" style="padding: 16px;">
+            <div class="metric-icon-wrap metric-icon-baja" style="width: 36px; height: 36px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div>
+              <p class="metric-label" style="font-size: 0.7rem">Baja</p>
+              <p class="metric-value" style="font-size: 1.5rem">{{ dashboardData()?.prioridadBaja || 0 }}</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Actividad Reciente -->
+    <div class="recent-section">
+      <div class="flex justify-between items-center" style="margin-bottom: 16px;">
+        <p class="section-label" style="margin: 0">Actividad Reciente</p>
+        <a routerLink="/incidencias" class="text-xs font-semibold" style="color: var(--color-accent)">Ver Todas →</a>
+      </div>
+      
+      @if (recentIncidencias().length === 0) {
+        <div class="empty-state" style="padding: 30px;">
+          <p class="empty-state-title">No hay incidencias recientes</p>
+        </div>
+      } @else {
+        <div class="recent-list">
+          @for (inc of recentIncidencias(); track inc.id) {
+            <div class="recent-item">
+              <div class="recent-item-main">
+                <p class="recent-title">{{ inc.titulo }}</p>
+                <p class="recent-user">Registrada por {{ inc.usuarioUsername }} el {{ inc.fechaRegistro | date:'medium' }}</p>
+              </div>
+              <div class="recent-item-badges">
+                <span class="badge" [class]="'badge-' + inc.estado.toLowerCase()">{{ inc.estado }}</span>
+                <span class="badge" [class]="'badge-' + inc.prioridad.toLowerCase()">{{ inc.prioridad }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+</div>

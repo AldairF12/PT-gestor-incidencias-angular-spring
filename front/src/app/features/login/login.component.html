@@ -1,0 +1,83 @@
+<div class="login-container animate-fade-in">
+  
+  <div class="login-card glass-panel">
+    
+    <div class="brand-wrapper">
+      <div class="brand-logo">
+        <svg width="48" height="48" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="10" fill="#6366f1"/>
+          <path d="M8 12h16M8 16h10M8 20h12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="24" cy="20" r="4" fill="#22c55e"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Gestor de Incidencias TI</h1>
+      <p class="brand-subtitle">Bienvenido de vuelta, ingresa para continuar</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      
+      <!-- Username -->
+      <div class="form-group">
+        <label class="form-label" for="username">Usuario</label>
+        <input 
+          type="text" 
+          id="username" 
+          class="form-control" 
+          formControlName="username" 
+          placeholder="Ej: admin"
+          [class.is-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+        
+        @if (loginForm.get('username')?.invalid && loginForm.get('username')?.touched) {
+          <span class="form-error">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            El usuario es requerido
+          </span>
+        }
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Contraseña</label>
+        <input 
+          type="password" 
+          id="password" 
+          class="form-control" 
+          formControlName="password" 
+          placeholder="••••••••"
+          [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+        
+        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          <span class="form-error">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            La contraseña es requerida
+          </span>
+        }
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-login w-full" [disabled]="loginForm.invalid || isLoading()">
+        @if (isLoading()) {
+          <span class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></span>
+          Ingresando...
+        } @else {
+          Iniciar Sesión
+        }
+      </button>
+
+    </form>
+
+    <!-- Test Credentials -->
+    <div class="test-credentials" style="margin-top: 24px; padding: 16px; background: rgba(99, 102, 241, 0.05); border: 1px dashed var(--color-border); border-radius: 8px; text-align: center; font-size: 0.85rem; color: var(--color-text-secondary);">
+      <p style="margin-bottom: 8px; font-weight: 500; color: var(--color-text-primary);">Credenciales de Prueba:</p>
+      <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+        <span>Admin: <strong>admin</strong> / <strong>admin123</strong></span>
+        <span>Soporte: <strong>soporte</strong> / <strong>soporte123</strong></span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Toasts (fuera del flujo normal) -->
+<app-toast-container></app-toast-container>
